@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz POO con Código</title>
+<style>
+body{font-family:Arial;background:#1e3c72;color:#fff;display:flex;justify-content:center;align-items:center;height:100vh;margin:0}
+.box{background:#fff;color:#333;padding:25px;border-radius:15px;width:750px}
+button{width:100%;padding:10px;margin:5px;border:none;border-radius:8px;cursor:pointer}
+.correct{background:#8ef58e}
+.wrong{background:#ff9a9a}
+.code{background:#222;color:#0f0;padding:10px;border-radius:10px;font-family:monospace;margin-bottom:10px}
+textarea{width:100%;height:100px;border-radius:10px;padding:10px;font-family:monospace}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>Quiz POO + Programación</h2>
+<p id="info"></p>
+<div id="pregunta"></div>
+<div id="codigo" class="code"></div>
+<div id="opciones"></div>
+<textarea id="inputCodigo" placeholder="Escribe tu código aquí..."></textarea>
+<p id="msg"></p>
+<button id="checkCode" onclick="verificarCodigo()">Verificar código</button>
+<button id="next" onclick="sig()" style="display:none">Siguiente</button>
+</div>
+
+<script>
+const preguntas=[
+{p:"¿Qué es un atributo?",code:"",ops:["Una acción","Un dato de la clase","Un método","Un error"],c:1,tipo:"opcion"},
+
+{p:"Escribe una línea para mostrar 'Hola' en consola",code:"Usa System.out.println",respuesta:"system.out.println",tipo:"codigo"},
+
+{p:"¿Qué hace este código?",code:"JOptionPane.showMessageDialog(null, \"Hola\");",ops:["Imprime en consola","Muestra ventana","Error","Nada"],c:1,tipo:"opcion"},
+
+{p:"Escribe código para mostrar un mensaje con JOptionPane",code:"Debe contener showMessageDialog",respuesta:"showmessagedialog",tipo:"codigo"},
+
+{p:"¿Qué es herencia?",code:"",ops:["Repetir código","Crear clase basada en otra","Error","Nada"],c:1,tipo:"opcion"}
+];
+
+let i=0, pts=0, resp=false;
+
+function mostrar(){
+resp=false;
+document.getElementById("msg").textContent="";
+document.getElementById("next").style.display="none";
+
+document.getElementById("inputCodigo").value="";
+
+let q=preguntas[i];
+document.getElementById("info").textContent=`Pregunta ${i+1}/${preguntas.length} | Puntos: ${pts}`;
+document.getElementById("pregunta").textContent=q.p;
+document.getElementById("codigo").textContent=q.code;
+
+let opsDiv=document.getElementById("opciones");
+opsDiv.innerHTML="";
+
+if(q.tipo==="opcion"){
+document.getElementById("inputCodigo").style.display="none";
+document.getElementById("checkCode").style.display="none";
+
+q.ops.forEach((o,idx)=>{
+let b=document.createElement("button");
+b.textContent=o;
+b.onclick=()=>check(idx,b);
+opsDiv.appendChild(b);
+});
+}else{
+opsDiv.innerHTML="";
+document.getElementById("inputCodigo").style.display="block";
+document.getElementById("checkCode").style.display="block";
+}
+}
+
+function check(idx,b){
+if(resp)return;
+resp=true;
+let q=preguntas[i];
+let btns=document.querySelectorAll("#opciones button");
+
+if(idx===q.c){
+pts+=10;
+b.classList.add("correct");
+document.getElementById("msg").textContent="Correcto";
+}else{
+b.classList.add("wrong");
+btns[q.c].classList.add("correct");
+document.getElementById("msg").textContent="Incorrecto";
+}
+
+document.getElementById("next").style.display="block";
+}
+
+function verificarCodigo(){
+if(resp)return;
+resp=true;
+let q=preguntas[i];
+let texto=document.getElementById("inputCodigo").value.toLowerCase();
+
+if(texto.includes(q.respuesta)){
+pts+=15;
+document.getElementById("msg").textContent="Correcto (código válido)";
+}else{
+document.getElementById("msg").textContent="Código incorrecto";
+}
+
+document.getElementById("next").style.display="block";
+}
+
+function sig(){
+i++;
+if(i<preguntas.length){mostrar();}
+else{
+document.querySelector(".box").innerHTML=`<h2>Final</h2><p>Puntaje: ${pts}</p><button onclick='location.reload()'>Reiniciar</button>`;
+}
+}
+
+mostrar();
+</script>
+</body>
+</html>
